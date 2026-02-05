@@ -1,24 +1,29 @@
+import os
 import requests
 from bs4 import BeautifulSoup
 from pymongo import MongoClient
 import time
 
 # ==========================================
-# [설정 영역]
-TELEGRAM_TOKEN = '8591693660:AAEfxIObEWDFSgMktAANN42rHOcu-TIWxMo'  # 아까 복사한 긴 토큰 (따옴표 안에 넣으세요)
-CHAT_ID = '8510718967'                      # 브라우저에서 확인한 숫자 ID (따옴표 안에 넣으세요)
-
-# MongoDB 접속 설정 (로컬 DB 기준)
-# 만약 Atlas를 쓴다면 "mongodb+srv://..." 주소를 넣으세요.
-MONGO_URI = "mongodb+srv://dudwns1ms1234_db_user:dudwns123@cluster0.ujl2dwc.mongodb.net/?appName=Cluster0" 
-DB_NAME = "itdaa_crawler"
-COLLECTION_NAME = "classes"
+# [환경 변수 설정] GitHub Secrets에서 가져오도록 수정
 # ==========================================
+TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
+CHAT_ID = os.environ.get('CHAT_ID')
+MONGO_URI = os.environ.get('MONGO_URI') # Atlas 접속 주소
+
+# 로컬 테스트를 위한 예외 처리 (환경 변수가 없으면 에러 메시지 출력)
+if not TELEGRAM_TOKEN or not MONGO_URI:
+    print("환경 변수가 설정되지 않았습니다.")
+    # 로컬에서 테스트할 때는 여기에 직접 값을 잠시 넣거나, .env 라이브러리를 씁니다.
+    # 하지만 깃허브에 올릴 땐 비워두거나 os.environ을 써야 안전합니다.
 
 # DB 연결
 client = MongoClient(MONGO_URI)
-db = client[DB_NAME]
-collection = db[COLLECTION_NAME]
+db = client['itdaa_crawler']
+collection = db['classes']
+
+# ... (나머지 코드는 동일) ...
+
 
 def send_telegram_msg(text):
     """텔레그램 메시지 전송 함수"""
