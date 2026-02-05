@@ -1,0 +1,35 @@
+name: Itdaa Crawler Bot
+
+on:
+  schedule:
+    # 3시간마다 실행 (UTC 기준)
+    # 한국 시간과 9시간 차이가 나지만, '주기적 실행'이 목적이라면 중요하지 않습니다.
+    - cron: '0 */3 * * *'
+  # 수동으로 즉시 실행 버튼 만들기 (테스트용)
+  workflow_dispatch:
+
+jobs:
+  run-crawler:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run script
+      env:
+        # 아까 설정한 Secrets를 환경변수로 주입
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        CHAT_ID: ${{ secrets.CHAT_ID }}
+        MONGO_URI: ${{ secrets.MONGO_URI }}
+      run: python bot.py
